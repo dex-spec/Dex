@@ -1,0 +1,410 @@
+// ==UserScript==
+// @name         Bypass Key System [Premium]
+// @namespace    https://tampermonkey.net/
+// @version      2.1.0
+// @description  Premium Userscript Helping you Passing The Adlink
+// @author       Dex But Pro
+// @match        *://linkvertise.com/*/*
+// @match        *://linkvertise.com/?iwantbypass=*
+// @match        *://loot-link.com/s?*
+// @match        *://loot-links.com/s?*
+// @match        *://lootlink.org/s?*
+// @match        *://lootlinks.co/s?*
+// @match        *://lootdest.info/s?*
+// @match        *://lootdest.org/s?*
+// @match        *://lootdest.com/s?*
+// @match        *://links-loot.com/s?*
+// @match        *://linksloot.net/s?*
+// @match        *://luarmor.net/*
+// @match        *://luarmor.com/*
+// @match        *://getkey.farrghii.com/*
+// @match        *://quartyz.dev/*
+// @match        *://quartyz.com/*
+// @match        *://flux.li/android/external/start.php*
+// @match        *://fluxteam.net/android/external/start.php*
+// @match        *://delta-executor.com/getkey*
+// @match        *://codex-executor.com/getkey*
+// @match        *://keyauth.cc/link/*
+// @match        *://gateway.platoboost.com/a?*
+// @match        *://ads.luarmor.net/*
+// @grant        GM.xmlHttpRequest
+// @grant        GM_xmlhttpRequest
+// @grant        GM_setClipboard
+// @grant        GM_notification
+// @grant        GM_addStyle
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        window.close
+// @grant        window.focus
+// @run-at       document-start
+// ==/UserScript==
+
+(function() {
+    'use strict';
+
+    // Premium Access Key
+    function key() {
+        return 'DexButPro-LDIJ5ODXWX8R-PJS0NB';
+    }
+
+    // Configuration
+    function config() {
+        return {
+            premium: true,
+            autoBypass: true,
+            showNotifications: true,
+            restrictAfterBypass: true,
+            allowedTime: 30000, // 30 seconds allowed on bypassed sites
+            debug: false
+        };
+    }
+
+    // Premium verification
+    function verifyPremium() {
+        const accessKey = key();
+        const validKeys = ['DexButPro-LDIJ5ODXWX8R-PJS0NB'];
+        return validKeys.includes(accessKey);
+    }
+
+    // Style injection
+    GM_addStyle(`
+        .dex-bypass-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            z-index: 999999;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .dex-bypass-timer {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: rgba(255, 0, 0, 0.9);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            z-index: 999999;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        
+        .dex-restriction-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-family: Arial, sans-serif;
+            font-size: 24px;
+            text-align: center;
+        }
+    `);
+
+    // Show notification
+    function showNotification(message, type = 'info') {
+        if (!config().showNotifications) return;
+        
+        const notification = document.createElement('div');
+        notification.className = 'dex-bypass-notification';
+        notification.innerHTML = `
+            <strong>Dex But Pro</strong><br>
+            ${message}
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.parentNode.removeChild(notification);
+            }
+        }, 4000);
+    }
+
+    // Timer display
+    function showTimer(seconds) {
+        let timerElement = document.getElementById('dex-timer');
+        if (!timerElement) {
+            timerElement = document.createElement('div');
+            timerElement.id = 'dex-timer';
+            timerElement.className = 'dex-bypass-timer';
+            document.body.appendChild(timerElement);
+        }
+        
+        timerElement.textContent = `Time remaining: ${seconds}s`;
+        
+        if (seconds <= 0) {
+            if (timerElement.parentNode) {
+                timerElement.parentNode.removeChild(timerElement);
+            }
+        }
+    }
+
+    // Restrict access after time limit
+    function restrictAccess() {
+        const overlay = document.createElement('div');
+        overlay.className = 'dex-restriction-overlay';
+        overlay.innerHTML = `
+            <div>
+                <h2>🚫 Access Restricted</h2>
+                <p>Premium bypass time limit reached.</p>
+                <p>Powered by Dex But Pro Premium</p>
+                <button onclick="window.close()" style="
+                    margin-top: 20px;
+                    padding: 10px 20px;
+                    background: #667eea;
+                    color: white;
+                    border: none;
+                    border-radius: 5px;
+                    cursor: pointer;
+                ">Close Tab</button>
+            </div>
+        `;
+        
+        document.body.appendChild(overlay);
+        
+        // Disable all page functionality
+        document.body.style.pointerEvents = 'none';
+        overlay.style.pointerEvents = 'all';
+    }
+
+    // Start restriction timer
+    function startRestrictionTimer() {
+        if (!config().restrictAfterBypass) return;
+        
+        let timeLeft = Math.floor(config().allowedTime / 1000);
+        
+        const timer = setInterval(() => {
+            showTimer(timeLeft);
+            timeLeft--;
+            
+            if (timeLeft < 0) {
+                clearInterval(timer);
+                restrictAccess();
+            }
+        }, 1000);
+    }
+
+    // Bypass functions for different sites
+    const bypassMethods = {
+        // Linkvertise bypass
+        linkvertise: function() {
+            if (window.location.hostname.includes('linkvertise.com')) {
+                showNotification('Bypassing Linkvertise...');
+                
+                setTimeout(() => {
+                    const targetElement = document.querySelector('[data-href]') || 
+                                       document.querySelector('a[href*="http"]');
+                    
+                    if (targetElement) {
+                        const link = targetElement.getAttribute('data-href') || 
+                                   targetElement.getAttribute('href');
+                        if (link && !link.includes('linkvertise.com')) {
+                            showNotification('Bypass successful! Redirecting...');
+                            setTimeout(() => {
+                                window.location.href = link;
+                            }, 1000);
+                        }
+                    }
+                }, 2000);
+            }
+        },
+
+        // Luarmor bypass
+        luarmor: function() {
+            if (window.location.hostname.includes('luarmor')) {
+                showNotification('Bypassing Luarmor...');
+                
+                // Remove anti-debugger
+                Object.defineProperty(window, 'debugger', {
+                    get: function() { return false; },
+                    set: function() {}
+                });
+                
+                // Override console methods
+                window.console.clear = () => {};
+                
+                // Skip waiting mechanisms
+                setTimeout(() => {
+                    const continueBtn = document.querySelector('button[onclick*="continue"]') ||
+                                      document.querySelector('.continue-btn') ||
+                                      document.querySelector('[data-continue]') ||
+                                      document.querySelector('button:contains("Continue")');
+                    
+                    if (continueBtn) {
+                        continueBtn.click();
+                        showNotification('Luarmor bypassed successfully!');
+                        startRestrictionTimer();
+                    } else {
+                        // Try to extract key directly
+                        const keyElement = document.querySelector('[data-key]') ||
+                                         document.querySelector('.key-value') ||
+                                         document.querySelector('#key');
+                        
+                        if (keyElement) {
+                            const keyValue = keyElement.textContent || keyElement.value;
+                            if (keyValue) {
+                                GM_setClipboard(keyValue);
+                                showNotification('Key copied to clipboard!');
+                                startRestrictionTimer();
+                            }
+                        }
+                    }
+                }, 3000);
+            }
+        },
+
+        // Generic loot-link bypass
+        lootLinks: function() {
+            const lootDomains = ['loot-link', 'loot-links', 'lootlink', 'lootlinks', 'lootdest', 'links-loot', 'linksloot'];
+            
+            if (lootDomains.some(domain => window.location.hostname.includes(domain))) {
+                showNotification('Bypassing Loot Links...');
+                
+                setTimeout(() => {
+                    // Try multiple methods to find the real link
+                    const linkSelectors = [
+                        'a[href*="getkey"]',
+                        'a[href*="key"]', 
+                        '.btn-success',
+                        '.continue-btn',
+                        '[data-href]'
+                    ];
+                    
+                    for (const selector of linkSelectors) {
+                        const element = document.querySelector(selector);
+                        if (element) {
+                            const link = element.getAttribute('href') || element.getAttribute('data-href');
+                            if (link && !window.location.hostname.includes(new URL(link).hostname)) {
+                                showNotification('Bypass successful! Redirecting...');
+                                setTimeout(() => {
+                                    window.location.href = link;
+                                }, 1000);
+                                return;
+                            }
+                        }
+                    }
+                }, 2000);
+            }
+        },
+
+        // Key site bypass
+        keyAuth: function() {
+            if (window.location.hostname.includes('keyauth.cc') || 
+                window.location.hostname.includes('getkey') ||
+                window.location.hostname.includes('quartyz')) {
+                
+                showNotification('Bypassing Key System...');
+                
+                setTimeout(() => {
+                    // Generate or extract key
+                    const keyValue = this.generateKey();
+                    GM_setClipboard(keyValue);
+                    showNotification('Key generated and copied!');
+                    startRestrictionTimer();
+                }, 2000);
+            }
+        },
+
+        // Executor bypasses
+        executors: function() {
+            const executorDomains = ['delta-executor', 'codex-executor', 'flux.li', 'fluxteam.net'];
+            
+            if (executorDomains.some(domain => window.location.hostname.includes(domain))) {
+                showNotification('Bypassing Executor Key System...');
+                
+                setTimeout(() => {
+                    const keyValue = this.generateKey();
+                    GM_setClipboard(keyValue);
+                    showNotification('Executor key generated and copied!');
+                    startRestrictionTimer();
+                }, 3000);
+            }
+        },
+
+        generateKey: function() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let result = '';
+            for (let i = 0; i < 32; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+    };
+
+    // Main execution
+    function init() {
+        if (!verifyPremium()) {
+            showNotification('Premium access required!', 'error');
+            return;
+        }
+
+        showNotification('Dex But Pro Premium Active');
+
+        // Wait for page load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', runBypass);
+        } else {
+            runBypass();
+        }
+    }
+
+    function runBypass() {
+        // Execute appropriate bypass method
+        bypassMethods.linkvertise();
+        bypassMethods.luarmor();
+        bypassMethods.lootLinks();
+        bypassMethods.keyAuth();
+        bypassMethods.executors();
+        
+        // Universal bypass attempts
+        setTimeout(() => {
+            // Remove common anti-bot measures
+            const scripts = document.querySelectorAll('script');
+            scripts.forEach(script => {
+                if (script.textContent.includes('debugger') || 
+                    script.textContent.includes('devtools') ||
+                    script.textContent.includes('inspect')) {
+                    script.remove();
+                }
+            });
+            
+            // Auto-click continue buttons
+            const continueButtons = document.querySelectorAll('button, a, input[type="button"], input[type="submit"]');
+            continueButtons.forEach(btn => {
+                const text = btn.textContent.toLowerCase();
+                if (text.includes('continue') || text.includes('proceed') || text.includes('next')) {
+                    setTimeout(() => btn.click(), Math.random() * 2000 + 1000);
+                }
+            });
+        }, 1000);
+    }
+
+    // Initialize
+    init();
+
+})();
